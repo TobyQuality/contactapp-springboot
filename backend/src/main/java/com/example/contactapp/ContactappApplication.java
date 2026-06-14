@@ -1,11 +1,19 @@
 package com.example.contactapp;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import io.github.cdimascio.dotenv.Dotenv;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+
 @SpringBootApplication
 public class ContactappApplication {
+    private static final Logger log = LoggerFactory.getLogger(ContactappApplication.class);
+
     public static void main(String[] args) {
         // Load environment variables from Render first (support DATABASE_URL)
         String dbUrl = System.getenv("DB_URL");
@@ -59,6 +67,58 @@ public class ContactappApplication {
         if (dbUsername != null) System.setProperty("DB_USERNAME", dbUsername);
         if (dbPassword != null) System.setProperty("DB_PASSWORD", dbPassword);
 
+        // Diagnostic logging: show masked JDBC URL and try a quick TCP check of host:port
+        try {
+            log.info("Resolved JDBC URL: {}", maskDbUrl(dbUrl));
+            log.info("DB username provided: {}", (dbUsername != null && !dbUsername.isBlank()) ? "yes" : "no");
+
+            String host = null;
+            int port = -1;
+            if (dbUrl != null) {
+                if (dbUrl.startsWith("jdbc:postgresql://")) {
+                    String noPrefix = dbUrl.substring("jdbc:postgresql://".length());
+                    String hostPortPart = noPrefix.split("/", 2)[0];
+                    if (hostPortPart.contains(":")) {
+                        String[] hp = hostPortPart.split(":", 2);
+                        host = hp[0];
+                        try { port = Integer.parseInt(hp[1]); } catch (NumberFormatException ignored) { port = 5432; }
+                    } else {
+                        host = hostPortPart;
+                        port = 5432;
+                    }
+                }
+            }
+
+            if (host != null && port > 0) {
+                log.info("Performing TCP reachability check to DB host {}:{} (timeout 3s)", host, port);
+                try (Socket s = new Socket()) {
+                    s.connect(new InetSocketAddress(host, port), 3000);
+                    log.info("TCP connection to {}:{} succeeded", host, port);
+                } catch (IOException ex) {
+                    log.error("TCP connection to {}:{} failed: {}", host, port, ex.getMessage());
+                    log.error("This usually means the DB host/port is not reachable from this environment (network/firewall), or the host value is incorrect. Verify your DATABASE_URL/DB_URL and that the database allows connections from Render.");
+                }
+            } else {
+                log.info("DB host/port could not be parsed for reachability test; skipping TCP check.");
+            }
+        } catch (Exception ex) {
+            log.warn("DB diagnostic check failed: {}", ex.getMessage());
+        }
+
         SpringApplication.run(ContactappApplication.class, args);
+    }
+
+    private static String maskDbUrl(String url) {
+        if (url == null) return "(none)";
+        try {
+            int idx = url.indexOf("://");
+            int at = url.indexOf('@');
+            if (idx >= 0 && at > idx) {
+                return url.substring(0, idx + 3) + "****@" + url.substring(at + 1);
+            }
+            return url.replaceAll("(?i)(password=)[^&]+", "$1****");
+        } catch (Exception e) {
+            return "(masked)";
+        }
     }
 }
