@@ -1,53 +1,74 @@
-# Node.js/Frontend (TypeScript)
-##########################
-# Dependency directories
-/node_modules/
-/frontend/node_modules/
-/frontend/.next/
-/frontend/.out/
+# -------------------------
+# Environment / secrets
+# -------------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
 
-# Build directories
-/frontend/dist/
-/frontend/build/
-
-# VS Code settings (if using VS Code)
-.vscode/
-
-# Log files
-frontend/npm-debug.log
-frontend/yarn-debug.log
-frontend/yarn-error.log
-
-# Environment files (don't commit sensitive data)
+# App-specific env files
 frontend/.env
-frontend/.env.local
-frontend/.env.*.local
+frontend/.env.*
+backend/.env
+backend/.env.*
 
-# TypeScript build output
+# -------------------------
+# Frontend (Vite / Node)
+# -------------------------
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/coverage/
 frontend/*.tsbuildinfo
 
-# Spring Boot / Backend
-#######################
-# Java build directories
-/backend/target/
-.backend/.mvn/
+# Package manager debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# IntelliJ IDEA (IDE specific files)
+# -------------------------
+# Backend (Spring Boot / Maven)
+# -------------------------
+backend/target/
+backend/.mvn/timing.properties
+backend/.mvn/wrapper/maven-wrapper.jar.lastUpdated
+
+# Java artifacts
+*.class
+*.jar
+*.war
+*.ear
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
+
+# -------------------------
+# IDE / editor files
+# -------------------------
 .idea/
-
-# Eclipse (IDE specific files)
+.vscode/
+*.iml
+*.ipr
+*.iws
 .project
 .classpath
 .settings/
 
-# Maven logs
-backend/*.log
-
-# Environment files (don't commit sensitive data)
-.backend/.env
-.backend/.env.local
-.backend/.env.*.local
-
-# OS-specific files
+# -------------------------
+# OS files
+# -------------------------
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# -------------------------
+# Misc temp / logs
+# -------------------------
+*.log
+*.tmp
+*.temp
+
