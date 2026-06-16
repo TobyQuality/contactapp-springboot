@@ -22,10 +22,14 @@ const App: React.FC = () => {
   };
 
   const handleAdd = async () => {
-    if (!newContact.name || !newContact.email || !newContact.phone) return;
-    await addContact(newContact);
-    setNewContact({ name: "", email: "", phone: "" });
-    loadContacts();
+    if (!newContact.name || !newContact.email) return;
+    try {
+      await addContact(newContact);
+      setNewContact({ name: "", email: "", phone: "" });
+      loadContacts();
+    } catch (err) {
+      console.error("Failed to add contact:", err);
+    }
   };
 
   const handleEditClick = (contact: Contact) => {

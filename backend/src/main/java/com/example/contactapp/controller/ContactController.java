@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {"http://localhost:5173", "https://contactapp-springboot-frontend.onrender.com", "https://contactapp-springboot.onrender.com"})
 @RestController
 @RequestMapping("/contacts")
 public class ContactController {
