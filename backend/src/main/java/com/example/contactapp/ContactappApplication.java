@@ -66,22 +66,6 @@ public class ContactappApplication {
             }
         }
 
-        // Set properties for Spring Boot (only when non-null)
-        if (dbUrl != null) System.setProperty("DB_URL", dbUrl);
-        if (dbUsername != null) System.setProperty("DB_USERNAME", dbUsername);
-        if (dbPassword != null) System.setProperty("DB_PASSWORD", dbPassword);
-
-        // Only set spring.datasource.* system properties if the user did not provide SPRING_DATASOURCE_* env vars
-        if (dbUrl != null && (envSpringUrl == null || envSpringUrl.isBlank()) && System.getProperty("spring.datasource.url") == null) {
-            System.setProperty("spring.datasource.url", dbUrl);
-        }
-        if (dbUsername != null && (envSpringUsername == null || envSpringUsername.isBlank()) && System.getProperty("spring.datasource.username") == null) {
-            System.setProperty("spring.datasource.username", dbUsername);
-        }
-        if (dbPassword != null && (envSpringPassword == null || envSpringPassword.isBlank()) && System.getProperty("spring.datasource.password") == null) {
-            System.setProperty("spring.datasource.password", dbPassword);
-        }
-
         // If any of the properties still contain an unresolved placeholder like ${DB_USERNAME}, fail early with clear log
         if (dbUsername != null && dbUsername.contains("${")) {
             log.error("DB username appears to contain an unresolved placeholder ({}). Check Render environment variables.", dbUsername);
@@ -90,50 +74,46 @@ public class ContactappApplication {
             log.error("DB password appears to contain an unresolved placeholder. Check Render environment variables.");
         }
 
-        // Optional: allow force H2 fallback for demo/testing (set FORCE_USE_H2=true)
+        // Only allow H2 when explicitly requested via FORCE_USE_H2=true. Otherwise require proper datasource config.
         boolean forceH2 = "true".equalsIgnoreCase(System.getenv("FORCE_USE_H2"));
-        boolean useH2 = false;
-
         if (forceH2) {
-            useH2 = true;
+            String h2Url = "jdbc:h2:mem:contactdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_UPPER=false";
+            System.setProperty("spring.datasource.url", h2Url);
+            System.setProperty("spring.datasource.username", "sa");
+            System.setProperty("spring.datasource.password", "");
+            System.setProperty("spring.datasource.driver-class-name", "org.h2.Driver");
+            System.setProperty("spring.jpa.database-platform", "org.hibernate.dialect.H2Dialect");
+            System.setProperty("DB_URL", h2Url);
+            System.setProperty("DB_USERNAME", "sa");
+            System.setProperty("DB_PASSWORD", "");
             log.info("FORCE_USE_H2=true — forcing H2 in-memory database for demo/testing.");
         } else {
-            // if DB URL missing, fall back to H2 so the app can start for demos
+            // Validate that the app has a usable DB configuration and set spring.datasource.* only afterwards
             if (dbUrl == null || dbUrl.isBlank()) {
-                useH2 = true;
-                log.info("No DB URL found; falling back to in-memory H2 for demo/testing.");
-            } else {
-                // If a Postgres URL is present but credentials are missing, fall back to H2
-                boolean looksLikePostgres = dbUrl.startsWith("jdbc:postgresql://") || dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://");
-                if (looksLikePostgres && (dbUsername == null || dbUsername.isBlank() || dbPassword == null || dbPassword.isBlank())) {
-                    useH2 = true;
-                    log.warn("Postgres JDBC URL found but credentials are missing; falling back to in-memory H2 so the application can start. Attach a DB or set SPRING_DATASOURCE_USERNAME/PASSWORD to use Postgres.");
-                }
+                log.error("No DB URL found and FORCE_USE_H2 not set. Set SPRING_DATASOURCE_URL or DATABASE_URL with credentials, or set FORCE_USE_H2=true to run with H2. Aborting startup.");
+                System.exit(1);
             }
-        }
+            boolean looksLikePostgres = dbUrl.startsWith("jdbc:postgresql://") || dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://");
+            if (looksLikePostgres && (dbUsername == null || dbUsername.isBlank() || dbPassword == null || dbPassword.isBlank())) {
+                log.error("Postgres JDBC URL found but credentials are missing. Set SPRING_DATASOURCE_USERNAME/PASSWORD or include user:pass in DATABASE_URL. Aborting startup.");
+                System.exit(1);
+            }
 
-        if (useH2) {
-            String h2Url = "jdbc:h2:mem:contactdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_UPPER=false";
-            if ((envSpringUrl == null || envSpringUrl.isBlank()) && System.getProperty("spring.datasource.url") == null) {
-                System.setProperty("spring.datasource.url", h2Url);
+            // Set properties for Spring Boot (only when non-null)
+            if (dbUrl != null) System.setProperty("DB_URL", dbUrl);
+            if (dbUsername != null) System.setProperty("DB_USERNAME", dbUsername);
+            if (dbPassword != null) System.setProperty("DB_PASSWORD", dbPassword);
+
+            // Only set spring.datasource.* system properties if the user did not provide SPRING_DATASOURCE_* env vars
+            if (dbUrl != null && (envSpringUrl == null || envSpringUrl.isBlank()) && System.getProperty("spring.datasource.url") == null) {
+                System.setProperty("spring.datasource.url", dbUrl);
             }
-            if ((envSpringUsername == null || envSpringUsername.isBlank()) && System.getProperty("spring.datasource.username") == null) {
-                System.setProperty("spring.datasource.username", "sa");
+            if (dbUsername != null && (envSpringUsername == null || envSpringUsername.isBlank()) && System.getProperty("spring.datasource.username") == null) {
+                System.setProperty("spring.datasource.username", dbUsername);
             }
-            if ((envSpringPassword == null || envSpringPassword.isBlank()) && System.getProperty("spring.datasource.password") == null) {
-                System.setProperty("spring.datasource.password", "");
+            if (dbPassword != null && (envSpringPassword == null || envSpringPassword.isBlank()) && System.getProperty("spring.datasource.password") == null) {
+                System.setProperty("spring.datasource.password", dbPassword);
             }
-            if (System.getProperty("spring.datasource.driver-class-name") == null) {
-                System.setProperty("spring.datasource.driver-class-name", "org.h2.Driver");
-            }
-            if (System.getProperty("spring.jpa.database-platform") == null) {
-                System.setProperty("spring.jpa.database-platform", "org.hibernate.dialect.H2Dialect");
-            }
-            // keep DB_* envs consistent for any code that reads them (only if not already set)
-            if (System.getProperty("DB_URL") == null) System.setProperty("DB_URL", h2Url);
-            if (System.getProperty("DB_USERNAME") == null) System.setProperty("DB_USERNAME", "sa");
-            if (System.getProperty("DB_PASSWORD") == null) System.setProperty("DB_PASSWORD", "");
-            log.info("Using in-memory H2 database for demo (URL masked): {}", maskDbUrl(h2Url));
         }
 
         // Diagnostic logging: show masked JDBC URL and try a quick TCP check of host:port
