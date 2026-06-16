@@ -67,6 +67,19 @@ public class ContactappApplication {
         if (dbUsername != null) System.setProperty("DB_USERNAME", dbUsername);
         if (dbPassword != null) System.setProperty("DB_PASSWORD", dbPassword);
 
+        // Also set Spring's datasource system properties so Spring Boot does not pick up unresolved placeholders
+        if (dbUrl != null) System.setProperty("spring.datasource.url", dbUrl);
+        if (dbUsername != null) System.setProperty("spring.datasource.username", dbUsername);
+        if (dbPassword != null) System.setProperty("spring.datasource.password", dbPassword);
+
+        // If any of the properties still contain an unresolved placeholder like ${DB_USERNAME}, fail early with clear log
+        if (dbUsername != null && dbUsername.contains("${")) {
+            log.error("DB username appears to contain an unresolved placeholder ({}). Check Render environment variables.", dbUsername);
+        }
+        if (dbPassword != null && dbPassword.contains("${")) {
+            log.error("DB password appears to contain an unresolved placeholder. Check Render environment variables.");
+        }
+
         // Diagnostic logging: show masked JDBC URL and try a quick TCP check of host:port
         try {
             log.info("Resolved JDBC URL: {}", maskDbUrl(dbUrl));
