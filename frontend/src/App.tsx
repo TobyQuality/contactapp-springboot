@@ -24,6 +24,21 @@ const App: React.FC = () => {
     loadContacts();
   }, []);
 
+  // Keepalive ping: wake backend every 10 minutes so free services don't sleep
+  useEffect(() => {
+    const KEEPALIVE_MS = 10 * 60 * 1000; // 10 minutes
+    const id = setInterval(async () => {
+      try {
+        await getContacts();
+        // Successful ping warms the backend; no UI change needed
+        console.debug("Keepalive: pinged backend to keep awake");
+      } catch (err) {
+        console.warn("Keepalive ping failed", err);
+      }
+    }, KEEPALIVE_MS);
+    return () => clearInterval(id);
+  }, []);
+
   const loadContacts = async () => {
     const response = await getContacts();
     setContacts(response.data);
