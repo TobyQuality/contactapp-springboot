@@ -1,5 +1,6 @@
 package com.example.contactapp.service;
 
+import com.example.contactapp.exception.ContactNotFoundException;
 import com.example.contactapp.model.Contact;
 import com.example.contactapp.repository.ContactRepository;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,12 @@ public class ContactService {
         return contactRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public Contact findById(Long id) {
+        return contactRepository.findById(id)
+                .orElseThrow(() -> new ContactNotFoundException(id));
+    }
+
     @Transactional
     public Contact create(Contact contact) {
         return contactRepository.save(contact);
@@ -27,12 +34,11 @@ public class ContactService {
 
     @Transactional
     public Contact update(Long id, Contact contactDetails) {
-        return contactRepository.findById(id).map(contact -> {
-            contact.setName(contactDetails.getName());
-            contact.setEmail(contactDetails.getEmail());
-            contact.setPhone(contactDetails.getPhone());
-            return contactRepository.save(contact);
-        }).orElseThrow(() -> new RuntimeException("Contact not found"));
+        Contact contact = findById(id);
+        contact.setName(contactDetails.getName());
+        contact.setEmail(contactDetails.getEmail());
+        contact.setPhone(contactDetails.getPhone());
+        return contactRepository.save(contact);
     }
 
     @Transactional
