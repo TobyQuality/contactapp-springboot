@@ -77,7 +77,7 @@ sh ./mvnw spring-boot:run
 
 #### Frontend (React + TypeScript)
 
-From the repository root, enter the frontend directory:
+In a separate terminal, from the repository root, enter the frontend directory:
 
 cd frontend
 Install dependencies:
