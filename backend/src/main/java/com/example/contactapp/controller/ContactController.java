@@ -22,6 +22,11 @@ public class ContactController {
         return contactService.findAll();
     }
 
+    @GetMapping("/{id}")
+    public Contact getContactById(@PathVariable Long id) {
+        return contactService.findById(id);
+    }
+
     @PostMapping
     public Contact addContact(@RequestBody @Valid Contact contact) {
         return contactService.create(contact);

@@ -56,10 +56,10 @@ Requires JDK 25.
 
 Clone the repository:
 
-git clone https://github.com/tobyquality/contactapp-backend.git
-cd contactapp-backend
+git clone https://github.com/TobyQuality/contactapp-springboot.git
+cd contactapp-springboot/backend
 
-Create a .env file and configure database credentials:
+Create a `.env` file in the backend directory and configure database credentials:
 
 DB_URL=jdbc:postgresql://your-database-url
 DB_USERNAME=your-db-username
@@ -73,22 +73,16 @@ Configure the same `JWT_SECRET` as an environment variable in your deployment se
 
 Build and run the backend:
 
-./mvnw spring-boot:run
+sh ./mvnw spring-boot:run
 
 #### Frontend (React + TypeScript)
 
-Clone the frontend repository:
+From the repository root, enter the frontend directory:
 
-git clone https://github.com/tobyquality/contactapp-frontend.git
-cd contactapp-frontend
-
+cd frontend
 Install dependencies:
 
 npm install
-
-Update API URL in src/api.ts:
-
-export const API_URL = "https://contactapp-springboot.onrender.com";
 
 Start the frontend:
 
@@ -114,7 +108,7 @@ GET
 
 /contacts/{id}
 
-Get a specific contact
+Get a specific contact (404 if it does not exist)
 
 POST
 
