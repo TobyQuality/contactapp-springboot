@@ -63,6 +63,12 @@ DB_URL=jdbc:postgresql://your-database-url
 DB_USERNAME=your-db-username
 DB_PASSWORD=your-db-password
 
+Set a strong JWT signing secret in the environment (at least 32 bytes):
+
+export JWT_SECRET="$(openssl rand -base64 32)"
+
+Configure the same `JWT_SECRET` as an environment variable in your deployment service. Do not commit the secret.
+
 Build and run the backend:
 
 ./mvnw spring-boot:run
