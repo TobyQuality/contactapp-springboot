@@ -1,9 +1,8 @@
 package com.example.contactapp.controller;
 
 import com.example.contactapp.model.Contact;
-import com.example.contactapp.repository.ContactRepository;
+import com.example.contactapp.service.ContactService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,31 +11,29 @@ import java.util.List;
 @RestController
 @RequestMapping("/contacts")
 public class ContactController {
-    @Autowired
-    private ContactRepository repository;
+    private final ContactService contactService;
+
+    public ContactController(ContactService contactService) {
+        this.contactService = contactService;
+    }
 
     @GetMapping
     public List<Contact> getAllContacts() {
-        return repository.findAll();
+        return contactService.findAll();
     }
 
     @PostMapping
     public Contact addContact(@RequestBody @Valid Contact contact) {
-        return repository.save(contact);
+        return contactService.create(contact);
     }
 
     @PutMapping("/{id}")
     public Contact updateContact(@PathVariable Long id, @RequestBody @Valid Contact contactDetails) {
-        return repository.findById(id).map(contact -> {
-            contact.setName(contactDetails.getName());
-            contact.setEmail(contactDetails.getEmail());
-            contact.setPhone(contactDetails.getPhone());
-            return repository.save(contact);
-        }).orElseThrow(() -> new RuntimeException("Contact not found"));
+        return contactService.update(id, contactDetails);
     }
 
     @DeleteMapping("/{id}")
     public void deleteContact(@PathVariable Long id) {
-        repository.deleteById(id);
+        contactService.delete(id);
     }
 }
