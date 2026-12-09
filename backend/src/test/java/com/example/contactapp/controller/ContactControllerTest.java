@@ -1,15 +1,22 @@
 package com.example.contactapp.controller;
 
 import com.example.contactapp.exception.ContactNotFoundException;
-import com.example.contactapp.model.Contact;
+import com.example.contactapp.dto.ContactRequest;
+import com.example.contactapp.dto.ContactResponse;
 import com.example.contactapp.service.ContactService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
@@ -17,19 +24,26 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standal
 class ContactControllerTest {
     private ContactService contactService;
     private MockMvc mockMvc;
+    private LocalValidatorFactoryBean validator;
 
     @BeforeEach
     void setUp() {
         contactService = mock(ContactService.class);
-        mockMvc = standaloneSetup(new ContactController(contactService)).build();
+        validator = new LocalValidatorFactoryBean();
+        validator.afterPropertiesSet();
+        mockMvc = standaloneSetup(new ContactController(contactService))
+                .setValidator(validator)
+                .build();
+    }
+
+    @AfterEach
+    void tearDown() {
+        validator.close();
     }
 
     @Test
     void getContactByIdReturnsContactWhenFound() throws Exception {
-        Contact contact = new Contact();
-        contact.setId(1L);
-        contact.setName("Ada Lovelace");
-        contact.setEmail("ada@example.com");
+        ContactResponse contact = new ContactResponse(1L, "Ada Lovelace", "ada@example.com", null);
         when(contactService.findById(1L)).thenReturn(contact);
 
         mockMvc.perform(get("/contacts/1"))
@@ -43,5 +57,42 @@ class ContactControllerTest {
 
         mockMvc.perform(get("/contacts/1"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void createContactRejectsInvalidEmail() throws Exception {
+        String requestBody = """
+                {"name":"Ada Lovelace","email":"not-an-email","phone":""}
+                """;
+
+        mockMvc.perform(post("/contacts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/contacts/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(contactService);
+    }
+
+    @Test
+    void createContactAcceptsValidRequestAndReturnsResponseDto() throws Exception {
+        ContactRequest request = new ContactRequest("Ada Lovelace", "ada@example.com", "123");
+        ContactResponse response = new ContactResponse(1L, "Ada Lovelace", "ada@example.com", "123");
+        when(contactService.create(request)).thenReturn(response);
+
+        mockMvc.perform(post("/contacts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Ada Lovelace","email":"ada@example.com","phone":"123"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Ada Lovelace"))
+                .andExpect(jsonPath("$.email").value("ada@example.com"))
+                .andExpect(jsonPath("$.phone").value("123"));
     }
 }

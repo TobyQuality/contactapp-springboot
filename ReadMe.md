@@ -128,6 +128,8 @@ DELETE
 
 Delete a contact
 
+Contact creation and update request bodies must include a non-blank `name` and a valid `email`, each no longer than 255 characters. `phone` is optional and limited to 255 characters. Invalid requests return `400 Bad Request`.
+
 ### Future Improvements
 
 ✅ Authentication & Authorization (JWT-based login system)
