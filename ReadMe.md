@@ -28,7 +28,7 @@ ContactApp is a full-stack web application built to showcase my skills in Spring
 
 #### Backend:
 
-Spring Boot (Java)
+Spring Boot (Java 25)
 
 PostgreSQL (Database)
 
@@ -51,6 +51,8 @@ Tailwind CSS (for styling)
 ### Setup Instructions
 
 #### Backend (Spring Boot)
+
+Requires JDK 25.
 
 Clone the repository:
 
