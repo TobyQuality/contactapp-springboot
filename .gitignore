@@ -33,6 +33,7 @@ lerna-debug.log*
 # Backend (Spring Boot / Maven)
 # -------------------------
 backend/target/
+backend/.github/modernize/java-upgrade/
 backend/.mvn/timing.properties
 backend/.mvn/wrapper/maven-wrapper.jar.lastUpdated
 
