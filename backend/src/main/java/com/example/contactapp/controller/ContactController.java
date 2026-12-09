@@ -1,6 +1,7 @@
 package com.example.contactapp.controller;
 
-import com.example.contactapp.model.Contact;
+import com.example.contactapp.dto.ContactRequest;
+import com.example.contactapp.dto.ContactResponse;
 import com.example.contactapp.service.ContactService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -18,23 +19,23 @@ public class ContactController {
     }
 
     @GetMapping
-    public List<Contact> getAllContacts() {
+    public List<ContactResponse> getAllContacts() {
         return contactService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Contact getContactById(@PathVariable Long id) {
+    public ContactResponse getContactById(@PathVariable Long id) {
         return contactService.findById(id);
     }
 
     @PostMapping
-    public Contact addContact(@RequestBody @Valid Contact contact) {
-        return contactService.create(contact);
+    public ContactResponse addContact(@RequestBody @Valid ContactRequest contactRequest) {
+        return contactService.create(contactRequest);
     }
 
     @PutMapping("/{id}")
-    public Contact updateContact(@PathVariable Long id, @RequestBody @Valid Contact contactDetails) {
-        return contactService.update(id, contactDetails);
+    public ContactResponse updateContact(@PathVariable Long id, @RequestBody @Valid ContactRequest contactRequest) {
+        return contactService.update(id, contactRequest);
     }
 
     @DeleteMapping("/{id}")
