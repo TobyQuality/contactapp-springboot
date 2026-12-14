@@ -1,14 +1,15 @@
-package com.example.contactapp;
+package io.github.tobyquality.contactapp;
 
-import com.example.contactapp.repository.ContactRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.tobyquality.contactapp.repository.ContactRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -24,7 +25,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @AutoConfigureMockMvc
 @SpringBootTest(properties = {
-        "jwt.secret=test-only-secret-that-is-long-enough-for-hs256",
         "spring.datasource.url=jdbc:h2:mem:contactapp-test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
@@ -46,6 +46,9 @@ class ContactappApplicationTests {
     @Autowired
     private ContactRepository contactRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void clearContacts() {
         contactRepository.deleteAll();
@@ -56,11 +59,21 @@ class ContactappApplicationTests {
     }
 
     @Test
+    void removesUnusedUsersTableWithMigration() {
+        Integer usersTableCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES "
+                        + "WHERE TABLE_SCHEMA = 'PUBLIC' AND TABLE_NAME = 'USERS'",
+                Integer.class);
+
+        assertEquals(0, usersTableCount);
+    }
+
+    @Test
     void createsContactAndReturnsSavedContact() throws Exception {
         MvcResult result = mockMvc.perform(post("/contacts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_CONTACT_JSON))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value("Ada Lovelace"))
                 .andExpect(jsonPath("$.email").value("ada@example.com"))
@@ -94,11 +107,11 @@ class ContactappApplicationTests {
     }
 
     @Test
-    void allowsAnonymousUsersToPerformContactCrud() throws Exception {
+    void allowsPublicUsersToPerformContactCrud() throws Exception {
         MvcResult result = mockMvc.perform(post("/contacts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_CONTACT_JSON))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andReturn();
         long id = objectMapper.readTree(result.getResponse().getContentAsString())
                 .get("id")
@@ -116,14 +129,14 @@ class ContactappApplicationTests {
                 .andExpect(jsonPath("$.name").value("Ada Byron"));
 
         mockMvc.perform(delete("/contacts/{id}", id))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/contacts/{id}", id))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void appliesCentralCorsConfigurationToContactsAndAuthEndpoints() throws Exception {
+    void appliesCentralCorsConfigurationToAllowedOrigins() throws Exception {
         mockMvc.perform(options("/contacts")
                         .header("Origin", "http://localhost:5173")
                         .header("Access-Control-Request-Method", "POST")
@@ -131,9 +144,9 @@ class ContactappApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
 
-        mockMvc.perform(options("/api/auth/login")
+        mockMvc.perform(options("/contacts")
                         .header("Origin", "https://contactapp-springboot-frontend.onrender.com")
-                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Method", "DELETE")
                         .header("Access-Control-Request-Headers", "content-type"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(

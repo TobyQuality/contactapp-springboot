@@ -1,9 +1,9 @@
-package com.example.contactapp.controller;
+package io.github.tobyquality.contactapp.controller;
 
-import com.example.contactapp.exception.ContactNotFoundException;
-import com.example.contactapp.dto.ContactRequest;
-import com.example.contactapp.dto.ContactResponse;
-import com.example.contactapp.service.ContactService;
+import io.github.tobyquality.contactapp.dto.ContactRequest;
+import io.github.tobyquality.contactapp.dto.ContactResponse;
+import io.github.tobyquality.contactapp.exception.ContactNotFoundException;
+import io.github.tobyquality.contactapp.service.ContactService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +17,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
@@ -89,7 +90,8 @@ class ContactControllerTest {
                         .content("""
                                 {"name":"Ada Lovelace","email":"ada@example.com","phone":"123"}
                                 """))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/contacts/1"))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Ada Lovelace"))
                 .andExpect(jsonPath("$.email").value("ada@example.com"))

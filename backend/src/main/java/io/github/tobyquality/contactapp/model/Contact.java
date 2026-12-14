@@ -1,4 +1,4 @@
-package com.example.contactapp.model;
+package io.github.tobyquality.contactapp.model;
 
 import jakarta.persistence.*;
 

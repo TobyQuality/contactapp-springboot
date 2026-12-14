@@ -1,4 +1,4 @@
-package com.example.contactapp.dto;
+package io.github.tobyquality.contactapp.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

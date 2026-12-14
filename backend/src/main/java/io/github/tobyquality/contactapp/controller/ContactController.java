@@ -1,11 +1,15 @@
-package com.example.contactapp.controller;
+package io.github.tobyquality.contactapp.controller;
 
-import com.example.contactapp.dto.ContactRequest;
-import com.example.contactapp.dto.ContactResponse;
-import com.example.contactapp.service.ContactService;
+import io.github.tobyquality.contactapp.dto.ContactRequest;
+import io.github.tobyquality.contactapp.dto.ContactResponse;
+import io.github.tobyquality.contactapp.service.ContactService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -28,8 +32,13 @@ public class ContactController {
     }
 
     @PostMapping
-    public ContactResponse addContact(@RequestBody @Valid ContactRequest contactRequest) {
-        return contactService.create(contactRequest);
+    public ResponseEntity<ContactResponse> addContact(@RequestBody @Valid ContactRequest contactRequest) {
+        ContactResponse contact = contactService.create(contactRequest);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(contact.id())
+                .toUri();
+        return ResponseEntity.created(location).body(contact);
     }
 
     @PutMapping("/{id}")
@@ -38,6 +47,7 @@ public class ContactController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteContact(@PathVariable Long id) {
         contactService.delete(id);
     }

@@ -1,10 +1,10 @@
-package com.example.contactapp.service;
+package io.github.tobyquality.contactapp.service;
 
-import com.example.contactapp.dto.ContactRequest;
-import com.example.contactapp.dto.ContactResponse;
-import com.example.contactapp.exception.ContactNotFoundException;
-import com.example.contactapp.model.Contact;
-import com.example.contactapp.repository.ContactRepository;
+import io.github.tobyquality.contactapp.dto.ContactRequest;
+import io.github.tobyquality.contactapp.dto.ContactResponse;
+import io.github.tobyquality.contactapp.exception.ContactNotFoundException;
+import io.github.tobyquality.contactapp.model.Contact;
+import io.github.tobyquality.contactapp.repository.ContactRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
