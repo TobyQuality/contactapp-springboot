@@ -71,6 +71,8 @@ export JWT_SECRET="$(openssl rand -base64 32)"
 
 Configure the same `JWT_SECRET` as an environment variable in your deployment service. Do not commit the secret.
 
+Database schema changes are managed with Flyway migrations in `backend/src/main/resources/db/migration`. New databases are created from the migrations. Existing non-empty databases are baselined at migration version 1 on first startup; check that their schema matches the initial migration before deploying. Add future schema changes as new versioned migrations instead of editing applied migrations.
+
 Build and run the backend:
 
 sh ./mvnw spring-boot:run
