@@ -59,17 +59,17 @@ Clone the repository:
 git clone https://github.com/TobyQuality/contactapp-springboot.git
 cd contactapp-springboot/backend
 
-Create a `.env` file in the backend directory and configure database credentials:
+Create a `.env` file in the backend directory with the Spring datasource settings:
 
-DB_URL=jdbc:postgresql://your-database-url
-DB_USERNAME=your-db-username
-DB_PASSWORD=your-db-password
+SPRING_DATASOURCE_URL=jdbc:postgresql://your-database-host:5432/your-database?sslmode=require
+SPRING_DATASOURCE_USERNAME=your-db-username
+SPRING_DATASOURCE_PASSWORD=your-db-password
 
 Set a strong JWT signing secret in the environment (at least 32 bytes):
 
 export JWT_SECRET="$(openssl rand -base64 32)"
 
-Configure the same `JWT_SECRET` as an environment variable in your deployment service. Do not commit the secret.
+Configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, and `JWT_SECRET` in your deployment service. Use a JDBC URL for `SPRING_DATASOURCE_URL`; the application does not convert provider-specific `DATABASE_URL` values. Do not commit secrets.
 
 Database schema changes are managed with Flyway migrations in `backend/src/main/resources/db/migration`. New databases are created from the migrations. Existing non-empty databases are baselined at migration version 1 on first startup; check that their schema matches the initial migration before deploying. Add future schema changes as new versioned migrations instead of editing applied migrations.
 
