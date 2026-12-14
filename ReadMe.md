@@ -18,11 +18,13 @@ ContactApp is a full-stack web application built to showcase my skills in Spring
 
 ✅ PostgreSQL database integration
 
-✅ Secure API handling with CORS setup
+✅ JWT-based registration and login endpoints
 
 ✅ TypeScript frontend with React
 
 ✅ Deployed using Render
+
+Contact CRUD endpoints are intentionally public and do not require authentication. The JWT endpoints are not currently used by the frontend and do not protect contact operations.
 
 ### Tech Stack
 
@@ -69,7 +71,7 @@ Set a strong JWT signing secret in the environment (at least 32 bytes):
 
 export JWT_SECRET="$(openssl rand -base64 32)"
 
-Configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, and `JWT_SECRET` in your deployment service. Use a JDBC URL for `SPRING_DATASOURCE_URL`; the application does not convert provider-specific `DATABASE_URL` values. Do not commit secrets.
+Configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, and `JWT_SECRET` in your deployment service. Use a JDBC URL for `SPRING_DATASOURCE_URL`; the application does not convert provider-specific `DATABASE_URL` values. `CORS_ALLOWED_ORIGINS` is an optional comma-separated list; by default, localhost and the deployed frontend are allowed. Do not commit secrets.
 
 Database schema changes are managed with Flyway migrations in `backend/src/main/resources/db/migration`. New databases are created from the migrations. Existing non-empty databases are baselined at migration version 1 on first startup; check that their schema matches the initial migration before deploying. Add future schema changes as new versioned migrations instead of editing applied migrations.
 
@@ -133,8 +135,6 @@ Delete a contact
 Contact creation and update request bodies must include a non-blank `name` and a valid `email`, each no longer than 255 characters. `phone` is optional and limited to 255 characters. Invalid requests return `400 Bad Request`.
 
 ### Future Improvements
-
-✅ Authentication & Authorization (JWT-based login system)
 
 ✅ Improve UI/UX with more features
 
